@@ -1,5 +1,4 @@
 import { AuthPage } from "@/components/auth/auth-page";
-import { AuthShell } from "@/components/auth/auth-shell";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,11 +6,8 @@ export const metadata: Metadata = {
 };
 
 // Same single auth page, preset to the login context. Switching to
-// signup happens in place (no navigation).
+// signup happens in place (no navigation); a signed-in session moves
+// straight to the dashboard screen instead of the form.
 export default function LoginPage() {
-  return (
-    <AuthShell>
-      <AuthPage initialMode="login" />
-    </AuthShell>
-  );
+  return <AuthPage initialMode="login" />;
 }

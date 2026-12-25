@@ -1,25 +1,35 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+
+/* Explicit template roots: auto-detection walks the repo and trips over
+   the local Postgres socket under server/.data. */
+@source "../app";
+@source "../components";
+@source "../lib";
 
 /* Class-driven dark mode: .dark is toggled pre-paint from the OS scheme
    by the inline script in app/layout.tsx (md.md §1). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #000000;
   --card: #f4f4f5;
   /* Shared field fill for inputs, checkbox, and social buttons:
      light grey on the white theme, deep grey on the dark theme. */
   --field-bg: #e3e3e6;
-  --dot-line: rgb(0 0 0 / 0.14);
+  --dot-line: rgb(0 0 0 / 0.16);
+  --dot-line-strong: rgb(0 0 0 / 0.2);
 }
 
 .dark {
+  color-scheme: dark;
   --background: #05070d;
   --foreground: #ffffff;
   --card: #171717;
   --field-bg: #171717;
-  --dot-line: rgb(255 255 255 / 0.14);
+  --dot-line: rgb(255 255 255 / 0.16);
+  --dot-line-strong: rgb(255 255 255 / 0.2);
 }
 
 @theme inline {
@@ -29,9 +39,11 @@
   --color-field: var(--field-bg);
   /* Brand blue — the only accent (md.md §5). */
   --color-brand: #0052ff;
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-inter);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-manrope);
   --font-label: var(--font-archivo-narrow);
+  --font-number: var(--font-overused-grotesk);
+  --font-range: var(--font-inter);
 }
 
 body {
@@ -42,6 +54,38 @@ body {
 ::selection {
   background: #0052ff;
   color: #ffffff;
+}
+
+/* Auto Billing modal entrance (runs on mount when the dialog opens). */
+@keyframes auto-billing-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auto-billing-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes auto-billing-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,10 +1,10 @@
 "use client";
 
+import { AuthShell } from "@/components/auth/auth-shell";
 import { MagicAuthForm } from "@/components/auth/magic-auth-form";
 import { SocialLoginButtons } from "@/components/auth/social-login-buttons";
-import { SegmentedButton } from "@/components/ui/button";
+import { DashboardPage } from "@/components/dashboard/dashboard-page";
 import { fetchMe, logout } from "@/lib/api";
-import { Check } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
@@ -21,7 +21,9 @@ type AuthStage = "email" | "sent" | "done";
  * Auth is passwordless magic-link against the separate backend
  * (server/): email + Turnstile -> emailed sign-in link -> clicking it
  * redirects back here with a session cookie. On mount the page probes
- * /api/auth/me and shows the signed-in state when a session exists.
+ * the session and moves straight to the dashboard screen when one
+ * exists. The form stages render inside AuthShell; the dashboard is
+ * full-screen and brings its own header/sidebar.
  */
 export function AuthPage({
   initialMode = "login",
@@ -34,7 +36,6 @@ export function AuthPage({
   const [authStage, setAuthStage] = useState<AuthStage>("email");
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [isNewUser, setIsNewUser] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const mountedRef = useRef(false);
@@ -116,13 +117,11 @@ export function AuthPage({
   }
 
   async function handleLogout() {
-    setLoggingOut(true);
     try {
       await logout();
     } catch {
       // Clear local state regardless; the cookie may already be gone.
     } finally {
-      setLoggingOut(false);
       setSessionEmail(null);
       setIsNewUser(false);
       setAuthStage("email");
@@ -141,8 +140,25 @@ export function AuthPage({
           ? "Welcome Back"
           : "Create your account";
 
+  // Signed in: the auth screen moves straight to the dashboard screen
+  // (in place, same single-page pattern — no navigation). The magic-link
+  // redirect lands back here with the session cookie set, so the probe
+  // above swaps the form shell for the full-screen dashboard.
+  if (authStage === "done" && sessionEmail) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <DashboardPage
+          email={sessionEmail}
+          isNewUser={isNewUser}
+          onLogout={handleLogout}
+        />
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
+    <AuthShell>
     <motion.div layout className="space-y-4">
       <h1
         ref={headingRef}
@@ -163,38 +179,7 @@ export function AuthPage({
         </AnimatePresence>
       </h1>
 
-      {authStage === "done" ? (
-        <div className="space-y-4">
-          <div className="flex items-center gap-3">
-            <span
-              aria-hidden
-              className="grid h-11 w-11 shrink-0 place-items-center bg-brand text-white"
-            >
-              <Check strokeWidth={1.5} className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-base font-medium">
-                {isNewUser ? "Account created" : "Signed in"}
-              </p>
-              <p className="truncate text-sm text-black/60 dark:text-white/60">
-                {sessionEmail}
-              </p>
-            </div>
-          </div>
-          <p className="text-sm leading-relaxed text-black/60 dark:text-white/60">
-            Your backend session is active. The dashboard itself isn’t part
-            of this frontend yet.
-          </p>
-          <SegmentedButton
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="w-full"
-          >
-            {loggingOut ? "Logging out…" : "Log out"}
-          </SegmentedButton>
-        </div>
-      ) : (
+      {authStage === "done" ? null : (
         <>
           {linkError ? (
             <p
@@ -270,6 +255,7 @@ export function AuthPage({
         </>
       )}
     </motion.div>
+    </AuthShell>
     </MotionConfig>
   );
 }

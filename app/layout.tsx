@@ -1,17 +1,15 @@
 import { LoadingScreen } from "@/components/landing/loading-screen";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Archivo_Narrow, Inter } from "next/font/google";
+import { Archivo_Narrow, Inter, Manrope } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// Per explicit direction for this dashboard surface: Inter (display,
-// body, buttons) with Archivo Narrow for small uppercase labels only.
-// This supersedes md.md §7's font stack for this project only —
-// md.md itself is untouched.
-const inter = Inter({
-  variable: "--font-inter",
+// Dashboard + auth: Manrope for display/body, Archivo Narrow for
+// uppercase labels only — same pairing as the landing site.
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -22,6 +20,21 @@ const archivoNarrow = Archivo_Narrow({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+// Dashboard numbers: Overused Grotesk, same file as the landing site.
+const overusedGrotesk = localFont({
+  src: "./fonts/OverusedGrotesk-VF.ttf",
+  variable: "--font-overused-grotesk",
+  display: "swap",
+  weight: "200 900",
 });
 
 // Heming wordmark only — same local font file as the main site
@@ -46,7 +59,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${archivoNarrow.variable} ${heming.variable} h-full antialiased`}
+      className={`${manrope.variable} ${archivoNarrow.variable} ${inter.variable} ${overusedGrotesk.variable} ${heming.variable} h-full antialiased`}
     >
       {/* Pre-paint OS theme init, same as the main site (md.md §1):
           toggle .dark from prefers-color-scheme before first paint and
